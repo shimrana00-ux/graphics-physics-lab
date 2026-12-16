@@ -1,7 +1,13 @@
 # Graphics & Physics Lab
 
-Nine interactive WebGL, physics, and procedural graphics experiments by Shimran Alam, each tested and working. Play links in the games catalog: https://github.com/shimrana00-ux/infernoxbt
+**Status: demo catalog / source not included in this repository.**
 
-Spatial Physics, WebGL Distortion, SVG Morphing, GLSL Sandbox, Audio Visualizer, 3D Wireframe, Particle Storm, Raymarching, Fluid Dynamics.
+This repository currently contains a README and a demo image, not the nine described implementations.
 
-MIT License.
+The concepts listed are Spatial Physics, WebGL Distortion, SVG Morphing, GLSL Sandbox, Audio Visualizer, 3D Wireframe, Particle Storm, Raymarching, and Fluid Dynamics. Demo references are collected in the [Infernoxbt games catalog](https://github.com/shimrana00-ux/infernoxbt).
+
+## Next steps
+
+Import the source for any experiment that will be maintained, document browser/runtime requirements, and add reproducible demos and tests. Until then, treat this repository as a catalog rather than a deployable application.
+
+MIT License. See [LICENSE](LICENSE).
