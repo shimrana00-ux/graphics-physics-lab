@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A live WebGL2 fragment shader playground with editable GLSL and real-time uniforms."><title>GLSL Sandbox — Graphics Lab</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080d19;color:#eef4ff;font:15px/1.5 system-ui,sans-serif}.shell{max-width:1100px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#80e6c2;text-decoration:none}.hero{padding:30px 0 20px}.eyebrow{color:#80e6c2;text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:800}.hero h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.05em;margin:6px 0}.hero p,.hint{color:#9eacc5}.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{background:#111b2d;border:1px solid #263653;border-radius:16px;padding:16px;min-width:0}canvas{width:100%;aspect-ratio:16/10;display:block;border-radius:10px;background:#050812}textarea{width:100%;height:310px;resize:vertical;background:#080e1b;color:#b9f5e3;border:1px solid #2c405f;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,monospace}button{border:0;border-radius:9px;padding:10px 14px;background:#80e6c2;color:#06151a;font-weight:800;cursor:pointer}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.status{font-size:12px;color:#9eacc5}.status.error{color:#ff9b9b}label{color:#c4d0e3;font-size:13px}@media(max-width:760px){.layout{grid-template-columns:1fr}.shell{padding:16px}}
+</style></head><body><main class="shell"><div class="top"><a href="../../">← Graphics & Physics Lab</a><span class="status">WEBGL2 · LIVE SHADER</span></div><section class="hero"><div class="eyebrow">Procedural graphics</div><h1>GLSL Sandbox</h1><p>Edit the fragment shader and compile it live. Move your pointer over the preview to drive the shader uniform.</p></section><div class="layout"><section class="panel"><canvas id="view" width="960" height="600" aria-label="Live GLSL shader output"></canvas><div class="row"><button id="run">Compile & run</button><button id="reset" type="button">Reset shader</button><span id="status" class="status">Ready</span></div></section><section class="panel"><label for="shader">Fragment shader · GLSL ES 3.00</label><textarea id="shader" spellcheck="false">#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+uniform float u_time;
+out vec4 outColor;
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_resolution;
+  vec2 p = (gl_FragCoord.xy - 0.5*u_resolution) / u_resolution.y;
+  float d = length(p);
+  float a = atan(p.y,p.x);
+  float wave = sin(12.0*d - u_time*1.7 + 2.0*sin(a*4.0));
+  float ring = smoothstep(0.035,0.0,abs(wave)*0.025);
+  vec3 col = 0.5 + 0.5*cos(vec3(0.2,2.2,4.2)+d*8.0-u_time+wave);
+  col += ring*vec3(0.25,0.9,0.7);
+  vec2 m = u_mouse/u_resolution;
+  float glow = exp(-length(uv-m)*18.0);
+  col += glow*vec3(0.1,0.35,0.45);
+  outColor = vec4(col,1.0);
+}</textarea><p class="hint">Uses a fixed vertex shader and a WebGL2 fragment shader. Try changing the palette or wave frequency.</p></section></div></main><script>
+const canvas=document.querySelector('#view'),gl=canvas.getContext('webgl2',{antialias:true}),editor=document.querySelector('#shader'),status=document.querySelector('#status');const defaults=editor.value;let program=null,mouse=[0,0],start=performance.now();
+const vertex=`#version 300 es
+in vec2 position;
+void main(){gl_Position=vec4(position,0.0,1.0);}`;
+function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+function build(){if(!gl){status.textContent='WebGL2 is unavailable in this browser.';status.className='status error';return}try{const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,editor.value));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));if(program)gl.deleteProgram(program);program=p;gl.useProgram(program);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);status.textContent='Shader compiled successfully';status.className='status'}catch(e){status.textContent=e.message;status.className='status error'}}
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mouse=[(e.clientX-r.left)/r.width*canvas.width,canvas.height-(e.clientY-r.top)/r.height*canvas.height]});document.querySelector('#run').onclick=build;document.querySelector('#reset').onclick=()=>{editor.value=defaults;build()};function frame(now){if(program){gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program);const u=gl.getUniformLocation(program,'u_resolution');if(u)gl.uniform2f(u,canvas.width,canvas.height);const m=gl.getUniformLocation(program,'u_mouse');if(m)gl.uniform2f(m,...mouse);const t=gl.getUniformLocation(program,'u_time');if(t)gl.uniform1f(t,(now-start)/1000);gl.drawArrays(gl.TRIANGLES,0,6)}requestAnimationFrame(frame)}build();requestAnimationFrame(frame);
+</script></body></html>
