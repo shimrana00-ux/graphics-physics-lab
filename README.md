@@ -13,7 +13,7 @@ A curated set of self-contained browser experiments exploring physics, real-time
 | [SVG Morphing](./demos/svg-morph/) | Live interpolation between vector shapes | SVG + JavaScript |
 | [GLSL Sandbox](./demos/glsl-sandbox/) | Editable fragment shaders and live uniforms | WebGL2 / GLSL ES 3.00 |
 | [Audio Visualizer](./demos/audio-visualizer/) | Frequency spectrum and waveform visualization | Web Audio API + Canvas |
-| [Fluid Field](./demos/fluid-dynamics/) | Pointer-driven particle flow | Canvas 2D |
+| [Fluid Field](./demos/fluid-dynamics/) | Pointer-driven particle flow | Canvas 2D |\n| [Particle Studio](./demos/particle-studio/) | Generative particle art with motion and color controls | Canvas 2D |\n| [3D Wireframe](./demos/3d-wireframe/) | Interactive rotating cube, octahedron, sphere, and torus | Canvas 2D projection |
 
 ## Run locally
 
