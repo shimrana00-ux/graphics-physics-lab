@@ -1,0 +1,49 @@
+name: Deploy Graphics & Physics Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "demos/**"
+      - "README.md"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify site entrypoint and demos
+        run: |
+          test -s index.html
+          for path in demos/spatial-physics/index.html demos/webgl-distortion/index.html demos/svg-morph/index.html demos/glsl-sandbox/index.html demos/audio-visualizer/index.html demos/fluid-dynamics/index.html demos/particle-studio/index.html demos/3d-wireframe/index.html; do
+            test -s "$path"
+          done
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

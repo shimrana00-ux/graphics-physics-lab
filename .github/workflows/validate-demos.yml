@@ -1,0 +1,74 @@
+name: Validate interactive demos
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feature/interactive-graphics-lab
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate HTML pages and local links
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+
+          root = Path(".")
+          pages = sorted(root.rglob("*.html"))
+          errors = []
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title = False
+                  self.viewport = False
+                  self.links = []
+                  self.in_title = False
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "title": self.in_title = True
+                  if tag == "meta" and attrs.get("name", "").lower() == "viewport":
+                      self.viewport = True
+                  if tag in ("a", "link") and attrs.get("href"):
+                      self.links.append(attrs["href"])
+              def handle_endtag(self, tag):
+                  if tag == "title": self.in_title = False
+              def handle_data(self, data):
+                  if self.in_title and data.strip(): self.title = True
+
+          if not pages:
+              errors.append("No HTML pages found.")
+
+          for path in pages:
+              parser = Page()
+              try:
+                  parser.feed(path.read_text(encoding="utf-8"))
+                  parser.close()
+              except Exception as exc:
+                  errors.append(f"{path}: HTML parser error: {exc}")
+                  continue
+              if not parser.title:
+                  errors.append(f"{path}: missing non-empty title.")
+              if not parser.viewport:
+                  errors.append(f"{path}: missing responsive viewport meta.")
+              for href in parser.links:
+                  if href.startswith(("https://", "http://", "mailto:", "tel:", "#", "data:")):
+                      continue
+                  target = (path.parent / href.split("#", 1)[0].split("?", 1)[0]).resolve()
+                  if href.endswith("/") or (target.exists() and target.is_dir()):
+                      target = target / "index.html"
+                  if not target.exists():
+                      errors.append(f"{path}: broken local link: {href}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"Validated {len(pages)} HTML pages and all local links.")
+          PY
