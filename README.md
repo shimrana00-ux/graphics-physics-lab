@@ -1,20 +1,29 @@
 # Graphics & Physics Lab
 
-A small collection of self-contained browser experiments in motion, geometry, and procedural visuals.
+A curated set of self-contained browser experiments exploring physics, real-time graphics, vector geometry, sound, and emergent motion.
 
-## Interactive experiments
+**[Open the experiment hub](./index.html)**
 
-- **[Spatial Physics](./demos/spatial-physics/)** — pointer-driven 2D ball simulation with gravity, bounce, and impulses.
-- **[Distortion Field](./demos/webgl-distortion/)** — animated procedural grid distortion with pointer interaction. Uses Canvas 2D; it is not represented as a WebGL renderer.
-- **[SVG Morphing](./demos/svg-morph/)** — live interpolation between matching SVG path points.
+## Experiments
 
-## Run
+| Experiment | What it explores | Implementation |
+|---|---|---|
+| [Spatial Physics](./demos/spatial-physics/) | Dragging, gravity, bouncing, pointer impulses | Canvas 2D |
+| [Distortion Field](./demos/webgl-distortion/) | Animated pointer-responsive wave grid | Canvas 2D |
+| [SVG Morphing](./demos/svg-morph/) | Live interpolation between vector shapes | SVG + JavaScript |
+| [GLSL Sandbox](./demos/glsl-sandbox/) | Editable fragment shaders and live uniforms | WebGL2 / GLSL ES 3.00 |
+| [Audio Visualizer](./demos/audio-visualizer/) | Frequency spectrum and waveform visualization | Web Audio API + Canvas |
+| [Fluid Field](./demos/fluid-dynamics/) | Pointer-driven particle flow | Canvas 2D |
 
-Open `index.html` in a modern browser, or serve the repository root with any static web server. No build step or external dependency is required.
+## Run locally
 
-## Scope
+Open `index.html` in a modern browser or serve the repository root with a static web server. Most experiments work from a local file. Microphone access in Audio Visualizer requires HTTPS or localhost and explicit browser permission. GLSL Sandbox requires WebGL2 support.
 
-These are educational interactive demos, not production physics, fluid, or rendering engines. Browser-native Canvas and SVG are used intentionally to keep the experiments lightweight and easy to inspect.
+## Accuracy and scope
+
+These are interactive learning experiments, not production physics engines or scientific fluid simulations. The Fluid Field is a particle-flow visualization, not a Navier–Stokes solver. The Distortion Field uses Canvas 2D; the GLSL Sandbox is the experiment that uses WebGL2.
+
+No external libraries, build step, account, or backend service is required.
 
 ## License
 
