@@ -5,3 +5,5 @@ Interactive WebGL, physics, and procedural graphics experiments by Shimran Alam.
 ![Graphics & Physics Lab demo](demo.svg)
 
 MIT License.
+
+**Play:** https://shimrana00-ux.github.io/graphics-physics-lab/
